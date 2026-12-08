@@ -31,6 +31,21 @@ const WHISPERS = [
   "there is no contact section",
   "keep scrolling",
   "it will not end",
+  "don't look at the corners",
+  "something followed you down here",
+  "the ceiling is still bleeding",
+  "why did you scroll this far?",
+];
+
+const INTRUSIONS = [
+  "BEHIND YOU",
+  "DON'T LOOK",
+  "STOP",
+  "HELP",
+  "IT SEES YOU",
+  "LEAVE",
+  "WAKE UP",
+  "NOT ALONE",
 ];
 
 const GLYPHS = "▓▒░#%&@$?";
@@ -67,26 +82,56 @@ export default function Endless() {
       return el;
     };
 
-    /** Replace a share of the letters, growing with depth. Whitespace survives,
-     *  so the shape of the paragraph still reads as a paragraph. */
+    /** Replace a share of the letters, growing with depth, and occasionally
+     *  slip a blood-red intrusion word into deeper paragraphs. Whitespace
+     *  survives, so the shape of the paragraph still reads as a paragraph. */
     const corrode = (root: HTMLElement, level: number) => {
-      if (level < 6) return;
-      const chance = Math.min(0.22, (level - 5) * 0.015);
+      if (level < 4) return;
+      const glyphChance = level >= 6 ? Math.min(0.22, (level - 5) * 0.015) : 0;
+      const intrusionChance = Math.min(0.16, (level - 3) * 0.025);
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
       const nodes: Text[] = [];
       while (walker.nextNode()) nodes.push(walker.currentNode as Text);
+      let injected = 0;
+
       for (const node of nodes) {
         const parent = node.parentElement;
         if (!parent || parent.closest("script, style, svg")) continue;
         const text = node.nodeValue ?? "";
         if (text.trim().length < 4) continue;
-        node.nodeValue = [...text]
-          .map((ch) =>
-            ch.trim() && Math.random() < chance
-              ? GLYPHS[Math.floor(Math.random() * GLYPHS.length)]
-              : ch
-          )
-          .join("");
+
+        // Occasionally replace a whole word with a blood-red horror intrusion.
+        if (injected < 2 && text.trim().includes(" ") && Math.random() < intrusionChance) {
+          const words = text.split(/(\s+)/);
+          const wordIndices = words
+            .map((w, i) => (w.trim().length >= 4 ? i : -1))
+            .filter((i) => i !== -1);
+          if (wordIndices.length > 0) {
+            const pickIdx = wordIndices[Math.floor(Math.random() * wordIndices.length)];
+            const frag = document.createDocumentFragment();
+            const before = words.slice(0, pickIdx).join("");
+            const after = words.slice(pickIdx + 1).join("");
+            if (before) frag.appendChild(document.createTextNode(before));
+            const span = document.createElement("span");
+            span.className = "echo-intrusion";
+            span.textContent = INTRUSIONS[Math.floor(Math.random() * INTRUSIONS.length)];
+            frag.appendChild(span);
+            if (after) frag.appendChild(document.createTextNode(after));
+            parent.replaceChild(frag, node);
+            injected += 1;
+            continue;
+          }
+        }
+
+        if (glyphChance > 0) {
+          node.nodeValue = [...text]
+            .map((ch) =>
+              ch.trim() && Math.random() < glyphChance
+                ? GLYPHS[Math.floor(Math.random() * GLYPHS.length)]
+                : ch
+            )
+            .join("");
+        }
       }
     };
 

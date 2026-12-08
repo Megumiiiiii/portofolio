@@ -586,65 +586,288 @@ body {
   100% { transform: translate3d(1%, -1%, 0); }
 }
 
-/* Blood, not eyes: thin drips hanging from the top edge. Static on purpose —
-   something that runs down the screen is a screensaver; something that has
-   already run down and stopped is a stain.
-
-   Each run carries its own `--appear` (the scroll position where it starts
-   showing) and `--h` (its length), so the page bleeds a little from the fourth
-   section onward and more with every section after it. No stage rules: the
-   opacity is a continuous function of --creep, so the blood never "switches
-   on" in one jump. */
-.creep-blood span {
+/* Subtle analog/CRT scanlines that thicken as you descend. */
+.creep-scanlines {
   position: absolute;
-  top: -6px;
-  width: var(--w, 3px);
-  border-radius: 0 0 45% 45% / 0 0 12% 12%;
-  background: linear-gradient(
+  inset: 0;
+  background: repeating-linear-gradient(
     to bottom,
-    rgba(80, 0, 10, 0) 0%,
-    #7a0012 9%,
-    #5e000d 72%,
-    #470009 100%
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.24) 3px,
+    rgba(0, 0, 0, 0) 4px
   );
-  height: calc(
-    var(--h, 110px) *
-      (0.85 + var(--creep, 0) * 0.4 + min(var(--echo, 0) * 0.025, 0.8))
-  );
-  opacity: clamp(0, calc((var(--creep, 0) - var(--appear, 0.42)) * 7), 1);
+  opacity: calc(max(0, var(--creep, 0) - 0.5) * 0.9 + min(var(--echo, 0) * 0.04, 0.35));
 }
 
-/* The bead at the end of the run. */
-.creep-blood span::after {
-  content: "";
+/* Organic, viscous blood curtains seeping from the top edge, plus heavier
+   coagulated tendrils, falling droplets, splatters, and a bottom blood pool. */
+.creep-blood {
   position: absolute;
-  left: 50%;
-  bottom: -5px;
-  width: calc(var(--w, 3px) * 2.4);
-  height: calc(var(--w, 3px) * 3);
-  transform: translateX(-50%);
-  border-radius: 50% 50% 46% 46% / 62% 62% 38% 38%;
-  background: #4f000a;
+  inset: 0;
+  pointer-events: none;
 }
 
-/* Clear of both top corners: the header icons and the clock live there, and a
-   drip behind a social icon reads as a string attached to it. Widths vary more
-   than lengths -- one heavy run among thin ones is what reads as soaked, while
-   uniform hairlines read as a leak. */
-.creep-blood span:nth-child(1) { left: 18%; --h: 90px; --w: 2px; --appear: 0.42; }
-.creep-blood span:nth-child(2) { right: 20%; --h: 120px; --w: 4px; --appear: 0.46; }
-.creep-blood span:nth-child(3) { left: 30%; --h: 150px; --w: 3px; --appear: 0.5; }
-.creep-blood span:nth-child(4) { right: 32%; --h: 70px; --w: 2px; --appear: 0.55; }
-.creep-blood span:nth-child(5) { left: 44%; --h: 200px; --w: 5px; --appear: 0.6; }
-.creep-blood span:nth-child(6) { right: 46%; --h: 110px; --w: 2px; --appear: 0.64; }
-.creep-blood span:nth-child(7) { left: 16%; --h: 60px; --w: 2px; --appear: 0.68; }
-.creep-blood span:nth-child(8) { right: 16%; --h: 180px; --w: 4px; --appear: 0.72; }
-.creep-blood span:nth-child(9) { left: 55%; --h: 130px; --w: 3px; --appear: 0.76; }
-.creep-blood span:nth-child(10) { right: 57%; --h: 90px; --w: 2px; --appear: 0.8; }
-.creep-blood span:nth-child(11) { left: 24%; --h: 240px; --w: 6px; --appear: 0.84; }
-.creep-blood span:nth-child(12) { right: 26%; --h: 160px; --w: 3px; --appear: 0.88; }
-.creep-blood span:nth-child(13) { left: 68%; --h: 100px; --w: 2px; --appear: 0.92; }
-.creep-blood span:nth-child(14) { right: 70%; --h: 220px; --w: 4px; --appear: 0.95; }
+.creep-blood-svg {
+  position: absolute;
+  top: -8px;
+  left: -1%;
+  width: 102%;
+  transform-origin: top center;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 6px 10px rgba(45, 0, 6, 0.72));
+}
+
+.creep-blood-svg-main {
+  height: 36vh;
+  opacity: clamp(0, calc((var(--creep, 0) - 0.34) * 2.4), 0.96);
+  transform: scaleY(
+    calc(0.28 + max(0, var(--creep, 0) - 0.34) * 1.15 + min(var(--echo, 0) * 0.045, 0.55))
+  );
+}
+
+.creep-blood-svg-deep {
+  height: 46vh;
+  opacity: clamp(0, calc(var(--echo, 0) * 0.32), 0.94);
+  transform: scaleY(calc(0.45 + min(var(--echo, 0) * 0.06, 0.75)));
+}
+
+/* Slow, heavy falling blood droplets in deep horror stages. */
+.creep-blood-drops {
+  position: absolute;
+  inset: 0;
+  opacity: clamp(0, calc((var(--creep, 0) - 0.72) * 3.5 + var(--echo, 0) * 0.25), 0.92);
+}
+
+.blood-drop {
+  position: absolute;
+  top: 6vh;
+  width: 7px;
+  height: 16px;
+  border-radius: 50% 50% 48% 48% / 68% 68% 32% 32%;
+  background: radial-gradient(circle at 38% 65%, #a8051a 0%, #5e000b 58%, #220004 100%);
+  box-shadow: 0 2px 6px rgba(40, 0, 5, 0.7), inset 1px 2px 2px rgba(255, 160, 175, 0.35);
+  animation: blood-drip-fall 5.5s cubic-bezier(0.55, 0.04, 0.85, 0.28) infinite;
+  opacity: 0;
+}
+
+@keyframes blood-drip-fall {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.45, 0.65);
+    opacity: 0;
+  }
+  18% {
+    transform: translate3d(0, 2.5vh, 0) scale(1.05, 1.15);
+    opacity: 0.95;
+  }
+  30% {
+    transform: translate3d(0, 4vh, 0) scale(0.95, 1.35);
+    opacity: 0.95;
+  }
+  85% {
+    transform: translate3d(0, 92vh, 0) scale(0.85, 1.6);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(0, 102vh, 0) scale(1.2, 0.6);
+    opacity: 0;
+  }
+}
+
+/* Peripheral blood splatters/smears that materialize in deep echoes. */
+.creep-blood-splatters {
+  position: absolute;
+  inset: 0;
+  opacity: clamp(0, calc((var(--echo, 0) - 1) * 0.22), 0.78);
+  mix-blend-mode: multiply;
+}
+
+.blood-splatter {
+  position: absolute;
+  width: min(210px, 28vw);
+  height: auto;
+  filter: drop-shadow(0 0 12px rgba(90, 0, 12, 0.45));
+}
+
+.blood-splatter-left {
+  left: -18px;
+  top: 28vh;
+}
+
+.blood-splatter-right {
+  right: -18px;
+  top: 52vh;
+}
+
+/* Dark crimson blood pool creeping up from the bottom edge. */
+.creep-blood-pool {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 22vh;
+  background: linear-gradient(
+    to top,
+    rgba(62, 0, 8, 0.82) 0%,
+    rgba(92, 0, 14, 0.36) 45%,
+    rgba(92, 0, 14, 0) 100%
+  );
+  opacity: clamp(0, calc((var(--echo, 0) - 1) * 0.18), 0.92);
+}
+
+/* Eyes in the dark peripheral margins — follow cursor via --eye-x / --eye-y. */
+.creep-eyes {
+  position: absolute;
+  inset: 0;
+  --eye-x: 0px;
+  --eye-y: 0px;
+}
+
+.creep-eye-pair {
+  position: absolute;
+  display: flex;
+  gap: 14px;
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+
+.creep-eye-pair-1 {
+  top: 22vh;
+  left: 5vw;
+  transform: scale(0.9);
+}
+
+.creep-eye-pair-2 {
+  top: 46vh;
+  right: 5vw;
+  transform: scale(1.05);
+}
+
+.creep-eye-pair-3 {
+  bottom: 20vh;
+  left: 7vw;
+  transform: scale(0.8);
+}
+
+html[data-creep="4"] .creep-eye-pair-1 {
+  opacity: 0.55;
+}
+
+html[data-echoes] .creep-eye-pair-1 {
+  opacity: clamp(0.55, calc(0.55 + var(--echo, 0) * 0.08), 0.92);
+}
+
+html[data-echoes] .creep-eye-pair-2 {
+  opacity: clamp(0, calc((var(--echo, 0) - 1) * 0.25), 0.88);
+}
+
+html[data-echoes] .creep-eye-pair-3 {
+  opacity: clamp(0, calc((var(--echo, 0) - 3) * 0.22), 0.82);
+}
+
+.creep-eye {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 13px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffeef2 35%, #d49ca8 78%, #52000d 100%);
+  box-shadow: 0 0 14px rgba(255, 40, 75, 0.4), inset 0 0 5px rgba(40, 0, 8, 0.85);
+  overflow: hidden;
+  animation: eye-blink 6.8s ease-in-out infinite;
+}
+
+.creep-eye-pair-2 .creep-eye {
+  animation-delay: -2.3s;
+  animation-duration: 8.2s;
+}
+
+.creep-eye-pair-3 .creep-eye {
+  animation-delay: -4.7s;
+  animation-duration: 5.9s;
+}
+
+.creep-pupil {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #0a0002;
+  box-shadow: 0 0 3px 1px rgba(180, 0, 28, 0.85);
+  transform: translate3d(var(--eye-x), var(--eye-y), 0);
+  transition: transform 0.08s linear;
+}
+
+@keyframes eye-blink {
+  0%, 92%, 100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.06);
+  }
+}
+
+/* Subliminal flash overlay at deep echo milestones. */
+.creep-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, rgba(28, 0, 5, 0.92) 0%, rgba(4, 0, 2, 0.98) 100%);
+  color: #ff1e42;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: clamp(1.5rem, 5vw, 3.6rem);
+  font-weight: 800;
+  letter-spacing: 0.28em;
+  text-align: center;
+  text-shadow:
+    3px 0 rgba(255, 0, 40, 0.85),
+    -3px 0 rgba(0, 220, 255, 0.55),
+    0 0 32px rgba(255, 20, 55, 0.9);
+  pointer-events: none;
+}
+
+/* Heartbeat pulse on the dark vignette in deep echoes. */
+html[data-echoes] .creep-vignette {
+  background: radial-gradient(
+    ellipse at 50% 44%,
+    rgba(9, 3, 14, 0) 20%,
+    rgba(42, 0, 10, 0.58) 60%,
+    rgba(10, 0, 4, 0.96) 88%
+  );
+  animation: creep-heartbeat 2.4s ease-in-out infinite;
+}
+
+@keyframes creep-heartbeat {
+  0%, 100% {
+    opacity: 0.62;
+    transform: scale(1);
+  }
+  14% {
+    opacity: 0.86;
+    transform: scale(1.03);
+  }
+  26% {
+    opacity: 0.66;
+    transform: scale(1.005);
+  }
+  38% {
+    opacity: 0.92;
+    transform: scale(1.045);
+  }
+  55% {
+    opacity: 0.62;
+    transform: scale(1);
+  }
+}
+
+/* Header wall clock starts twitching at stage 4 / deep echoes. */
+html[data-creep="4"] .clock,
+html[data-echoes] .clock {
+  border-color: rgba(255, 47, 77, 0.55);
+  box-shadow: 0 0 16px rgba(180, 0, 30, 0.35), inset 0 0 10px rgba(90, 0, 14, 0.5);
+  animation: creep-shiver 3.4s steps(1, end) infinite;
+}
 
 .creep-whisper {
   position: absolute;
@@ -799,16 +1022,16 @@ html {
   opacity: calc(0.3 + min(var(--n, 1) * 0.035, 0.6));
 }
 
-/* Six more runs that only open in the copies: --echo climbs by one per copy. */
-.creep-blood span:nth-child(15) { left: 34%; --h: 260px; --w: 5px; --deep: 1; }
-.creep-blood span:nth-child(16) { right: 36%; --h: 200px; --w: 3px; --deep: 2; }
-.creep-blood span:nth-child(17) { left: 60%; --h: 300px; --w: 6px; --deep: 3; }
-.creep-blood span:nth-child(18) { right: 62%; --h: 170px; --w: 4px; --deep: 4; }
-.creep-blood span:nth-child(19) { left: 47%; --h: 340px; --w: 3px; --deep: 5; }
-.creep-blood span:nth-child(20) { right: 48%; --h: 250px; --w: 5px; --deep: 6; }
-
-.creep-blood span:nth-child(n + 15) {
-  opacity: clamp(0, calc((var(--echo, 0) - var(--deep, 1)) * 0.4), 1);
+/* Blood-red horror words slipped into deeper cloned paragraphs. */
+.echo-intrusion {
+  color: #ff2447;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-shadow:
+    0 0 10px rgba(255, 20, 55, 0.75),
+    1px 0 rgba(255, 0, 40, 0.65),
+    -1px 0 rgba(0, 210, 255, 0.35);
 }
 
 html[data-echoes] .creep-grain {
