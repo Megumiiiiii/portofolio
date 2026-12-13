@@ -1921,7 +1921,7 @@
    },
    {
     "date": "2026-12-12",
-    "count": 3,
+    "count": 5,
     "level": 1
    }
   ],
@@ -1931,7 +1931,11 @@
     "count": 0,
     "level": 0
    },
-   null,
+   {
+    "date": "2026-12-14",
+    "count": 0,
+    "level": 0
+   },
    null,
    null,
    null,
