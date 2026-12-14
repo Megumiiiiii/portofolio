@@ -46,7 +46,7 @@ bc = _load_profile_module()
 # the 1st is used and the day count is only ever an approximation.
 JOINED = dt.date(2022, 3, 1)
 OS_NAME = "Windows 11"
-TITLE = "megumii@osu!"
+TITLE = "megumii"
 
 CONTACTS = [
     ("Discord", "megumii.eth"),
