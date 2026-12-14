@@ -54,9 +54,9 @@ CONTACTS = [
     ("Portofolio", "megumii.xyz"),
 ]
 
-# The site's dark mode surface, used as a plate here rather than transparent:
-# an osu! bio sits on the site's own background, which we do not control.
-PLATE = "#1B1032"
+# Transparent background so the card blends directly onto osu!'s dark profile
+# surface, matching card-dark.svg.
+PLATE = "transparent"
 
 # osu!'s "me!" box scrolls when the image is tall, so this card is deliberately
 # short: the panel is only 8 rows, and a full-height portrait would leave a lot
@@ -230,7 +230,17 @@ def _chrome() -> str | None:
         hits = sorted(Path.home().glob(f".cache/ms-playwright/{pattern}"))
         if hits:
             return str(hits[-1])
-    return shutil.which("chromium") or shutil.which("google-chrome")
+    for candidate in (
+        shutil.which("chromium"),
+        shutil.which("google-chrome"),
+        shutil.which("chrome"),
+        r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+        r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+        r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+    ):
+        if candidate and Path(candidate).exists():
+            return candidate
+    return None
 
 
 def render_png(svg_path: Path, png_path: Path, width: int, height: int, scale: int = 2) -> bool:
